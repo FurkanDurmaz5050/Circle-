@@ -1,0 +1,128 @@
+import { Plus, Sparkles, X } from 'lucide-react-native';
+import { ReactNode, useState } from 'react';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, FadeOut, SlideInDown } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { CosmosBackground } from '@/components/cosmos-background';
+import { MysticTextarea } from '@/components/ui/mystic-input';
+import { RitualCard } from '@/components/ui/ritual-card';
+import { SacredButton } from '@/components/ui/sacred-button';
+import { StarField } from '@/components/visualizers/star-field';
+import { WishTree } from '@/components/visualizers/wish-tree';
+import { palette } from '@/constants/palette';
+import { useIntention } from '@/lib/store';
+
+const MAX = 280;
+
+export default function TreeScreen() {
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const { plantWish } = useIntention();
+
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [done, setDone] = useState(false);
+  const [count, setCount] = useState(127948);
+
+  function addWish() {
+    const text = draft.trim();
+    if (!text) return;
+    plantWish();
+    setCount((c) => c + 1);
+    setDraft('');
+    setAdding(false);
+    setDone(true);
+  }
+
+  return (
+    <View style={{ flex: 1, backgroundColor: '#08051f' }}>
+      <CosmosBackground />
+      <StarField density={0.35} />
+
+      <View style={{ position: 'absolute', top: insets.top + 30, left: 0, right: 0, alignItems: 'center' }}>
+        <WishTree width={Math.min(width * 0.8, 320)} />
+      </View>
+
+      {/* header */}
+      <View style={{ paddingTop: insets.top + 8 }} className="absolute left-0 right-0 z-10 items-center py-3">
+        <Text className="font-ritual text-[11px] uppercase tracking-ritual text-gold-soft">DİLEK AĞACI</Text>
+      </View>
+
+      {/* counter */}
+      <View pointerEvents="none" style={{ position: 'absolute', bottom: insets.bottom + 150, left: 0, right: 0 }}>
+        <Text className="text-center font-display-italic text-sm text-star-dim">
+          Bu ağaçta <Text className="text-gold">{count.toLocaleString('tr-TR')}</Text> dilek
+        </Text>
+      </View>
+
+      {/* FAB */}
+      <View style={{ position: 'absolute', bottom: insets.bottom + 80, left: 0, right: 0, alignItems: 'center' }}>
+        <SacredButton
+          variant="solid"
+          glow
+          onPress={() => setAdding(true)}
+          label="Dilek Bağla"
+          icon={<Plus size={16} color={palette.void} strokeWidth={2} />}
+        />
+      </View>
+
+      {/* add wish */}
+      {adding && (
+        <Overlay onClose={() => setAdding(false)}>
+          <View style={{ gap: 16 }}>
+            <View className="items-center">
+              <Text className="font-ritual text-[10px] uppercase tracking-ritual text-gold/70">Dilek Bağla</Text>
+              <Text className="mt-1 font-display text-2xl font-semibold text-star">Kalbinden geçeni yaz</Text>
+            </View>
+            <MysticTextarea
+              value={draft}
+              onChangeText={(v) => setDraft(v.slice(0, MAX))}
+              placeholder="Niyetini evrene bırak. Bu ağaç hepimizin."
+              style={{ minHeight: 110 }}
+            />
+            <View className="flex-row items-center justify-end px-1">
+              <Text className="font-display text-xs text-star-faint">
+                {draft.length}/{MAX}
+              </Text>
+            </View>
+            <SacredButton variant="solid" fullWidth disabled={!draft.trim()} onPress={addWish} label="Ağaca Bağla" />
+          </View>
+        </Overlay>
+      )}
+
+      {/* success */}
+      {done && (
+        <Overlay onClose={() => setDone(false)}>
+          <View className="items-center gap-3">
+            <Sparkles size={28} color={palette.goldBright} strokeWidth={1.4} />
+            <Text className="font-display text-2xl font-semibold text-star">Dileğin ağaca bağlandı.</Text>
+            <Text className="text-center font-sans text-sm leading-relaxed text-star-dim">
+              Işığın bu ağaçta yaşamaya başladı. Bütünün hayrına dönüşsün.
+            </Text>
+            <SacredButton variant="gold" onPress={() => setDone(false)} label="Âmin" />
+          </View>
+        </Overlay>
+      )}
+    </View>
+  );
+}
+
+function Overlay({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+  return (
+    <Animated.View
+      entering={FadeIn}
+      exiting={FadeOut}
+      style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(8,5,31,0.7)', justifyContent: 'flex-end' }}>
+      <Pressable style={{ position: 'absolute', inset: 0 }} onPress={onClose} />
+      <Animated.View entering={SlideInDown} style={{ padding: 20, paddingBottom: 32 }}>
+        <RitualCard glow="gold" bordered>
+          <Pressable onPress={onClose} hitSlop={10} style={{ position: 'absolute', right: 16, top: 16, zIndex: 10 }}>
+            <X size={20} color={palette.starFaint} strokeWidth={1.6} />
+          </Pressable>
+          {children}
+        </RitualCard>
+      </Animated.View>
+    </Animated.View>
+  );
+}

@@ -1,0 +1,217 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@theme inline {
+  --font-display: var(--font-spectral);
+  --font-ritual: var(--font-cinzel);
+  --font-sans: var(--font-dm-sans);
+  --font-heading: var(--font-spectral);
+
+  /* Cosmos — deep indigo-violet */
+  --color-void: #08051f;
+  --color-midnight: #0e0b2e;
+  --color-indigo-deep: #1a1240;
+  --color-indigo-glow: #261a52;
+
+  /* Sacred gold */
+  --color-gold: #d4af37;
+  --color-gold-bright: #e8b547;
+  --color-gold-soft: #b8923a;
+
+  /* Ether */
+  --color-cyan-ether: #7fb3d5;
+  --color-cyan-bright: #5bc0eb;
+
+  /* Mystic */
+  --color-violet: #9b59b6;
+  --color-violet-deep: #6b3f8c;
+  --color-mystic-purple: #4a2c6d;
+
+  /* Star / text */
+  --color-star: #f8f9fa;
+  --color-star-dim: #c8cde0;
+  --color-star-faint: #6b7299;
+
+  /* Mapped semantic tokens */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+  --radius: 0.75rem;
+
+  --background: #0e0b2e;
+  --foreground: #f8f9fa;
+  --card: #1a1240;
+  --card-foreground: #f8f9fa;
+  --popover: #1a1240;
+  --popover-foreground: #f8f9fa;
+  --primary: #d4af37;
+  --primary-foreground: #08051f;
+  --secondary: #261a52;
+  --secondary-foreground: #f8f9fa;
+  --muted: #1a1240;
+  --muted-foreground: #c8cde0;
+  --accent: #261a52;
+  --accent-foreground: #f8f9fa;
+  --destructive: #c0392b;
+  --border: rgba(212, 175, 55, 0.14);
+  --input: rgba(248, 249, 250, 0.12);
+  --ring: rgba(212, 175, 55, 0.4);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+@layer utilities {
+  .text-glow-gold {
+    text-shadow: 0 0 24px rgba(212, 175, 55, 0.45);
+  }
+  .glow-gold {
+    box-shadow: 0 0 30px rgba(212, 175, 55, 0.22), inset 0 0 20px rgba(212, 175, 55, 0.04);
+  }
+  .glow-cyan {
+    box-shadow: 0 0 40px rgba(91, 192, 235, 0.18);
+  }
+  .glow-violet {
+    box-shadow: 0 0 40px rgba(155, 89, 182, 0.2);
+  }
+  .grain {
+    position: relative;
+  }
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .tracking-ritual {
+    letter-spacing: 0.18em;
+  }
+  .bg-cosmos {
+    background:
+      radial-gradient(110% 70% at 50% -8%, rgba(107, 63, 140, 0.45), transparent 60%),
+      radial-gradient(95% 65% at 50% 108%, rgba(74, 44, 109, 0.42), transparent 60%),
+      radial-gradient(80% 55% at 82% 25%, rgba(155, 89, 182, 0.18), transparent 55%),
+      radial-gradient(70% 50% at 15% 80%, rgba(91, 192, 235, 0.08), transparent 60%),
+      linear-gradient(180deg, #0e0b2e 0%, #08051f 100%);
+  }
+
+  /* Kart yüzeyi — midnight → mystic-purple ince gradient */
+  .bg-card-mystic {
+    background: linear-gradient(160deg, rgba(14, 11, 46, 0.72) 0%, rgba(74, 44, 109, 0.32) 100%);
+  }
+
+  /* Antik / Göbeklitepe bölümü — daha koyu, derin mor */
+  .bg-ancient {
+    background:
+      radial-gradient(75% 60% at 50% 45%, rgba(74, 44, 109, 0.4), transparent 65%),
+      radial-gradient(60% 50% at 50% 110%, rgba(107, 63, 140, 0.25), transparent 60%),
+      linear-gradient(180deg, rgba(8, 5, 31, 0.55) 0%, rgba(14, 11, 46, 0.35) 100%);
+  }
+
+  /* Hikaye sayfası — uzun-form okuma tipografisi */
+  .story-body {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 17px;
+    line-height: 1.85;
+    letter-spacing: 0.01em;
+    color: var(--color-star);
+  }
+  @media (min-width: 640px) {
+    .story-body {
+      font-size: 19px;
+    }
+  }
+  .story-emphasis {
+    color: var(--color-star-dim);
+  }
+  .story-closing {
+    font-size: 19px;
+  }
+  @media (min-width: 640px) {
+    .story-closing {
+      font-size: 21px;
+    }
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+@keyframes slow-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes float-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+
+@keyframes wave-pulse {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+
+@keyframes scroll-cue {
+  0%, 100% { opacity: 0.4; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(4px); }
+}
+
+.animate-scroll-cue { animation: scroll-cue 2s ease-in-out infinite; }
+
+.animate-breathe { animation: breathe 5s ease-in-out infinite; }
+
+.animate-slow-spin { animation: slow-spin 60s linear infinite; }
+.animate-slow-spin-rev { animation: slow-spin 90s linear infinite reverse; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

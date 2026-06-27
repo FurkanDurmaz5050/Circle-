@@ -1,0 +1,261 @@
+"use client"
+
+import { useMemo, useState } from "react"
+import { motion, AnimatePresence } from "motion/react"
+import { Plus, X, Sparkles, MapPin, SlidersHorizontal } from "lucide-react"
+import { useIntention } from "@/lib/store"
+import { WISHES, type Wish } from "@/lib/mock"
+import { WishTree } from "@/components/visualizers/wish-tree"
+import { ribbonColor } from "@/components/visualizers/utils"
+import { RitualCard } from "@/components/ui/ritual-card"
+import { MysticTextarea } from "@/components/ui/mystic-input"
+import { SacredButton, sacredButtonClass } from "@/components/ui/sacred-button"
+import { cn } from "@/lib/utils"
+
+const MAX = 280
+
+const FILTERS = [
+  { id: "all", label: "Tümü" },
+  { id: "today", label: "Bugün" },
+  { id: "week", label: "Bu Hafta" },
+  { id: "city", label: "Şehrim" },
+] as const
+type FilterId = (typeof FILTERS)[number]["id"]
+
+export default function TreePage() {
+  const { city, plantWish } = useIntention()
+  const [selected, setSelected] = useState<Wish | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [draft, setDraft] = useState("")
+  const [amened, setAmened] = useState<Record<string, boolean>>({})
+  const [mine, setMine] = useState<Wish[]>([])
+  const [showFilters, setShowFilters] = useState(false)
+  const [filter, setFilter] = useState<FilterId>("all")
+
+  const all = useMemo(() => [...mine, ...WISHES], [mine])
+
+  const filtered = useMemo(() => {
+    switch (filter) {
+      case "today":
+      case "week":
+        return all.filter((w) => w.fresh)
+      case "city":
+        return all.filter((w) => w.city === city)
+      default:
+        return all
+    }
+  }, [all, filter, city])
+
+  const ribbons = filtered.map((w) => ({ id: w.id }))
+  const selectedColor = selected ? ribbonColor(filtered.findIndex((w) => w.id === selected.id)) : "#d4af37"
+
+  function addWish() {
+    const text = draft.trim()
+    if (!text) return
+    const w: Wish = {
+      id: crypto.randomUUID(),
+      text,
+      city,
+      amens: 1,
+      fresh: true,
+    }
+    setMine((m) => [w, ...m])
+    plantWish()
+    setDraft("")
+    setAdding(false)
+  }
+
+  return (
+    <div className="relative flex flex-col">
+      {/* minimal header — no big title */}
+      <div className="absolute left-0 right-0 top-0 z-10 flex items-center justify-between px-4 py-3">
+        <span className="font-ritual text-[11px] uppercase tracking-ritual text-gold-soft">
+          DİLEK AĞACI
+        </span>
+        <button
+          onClick={() => setShowFilters((v) => !v)}
+          aria-label="Filtrele"
+          className="text-star-faint transition-colors hover:text-star-dim"
+        >
+          <SlidersHorizontal size={18} />
+        </button>
+      </div>
+
+      {/* full-bleed sacred tree — breaks out of the page's horizontal padding */}
+      <div className="-mx-5 -mt-8 relative">
+        <WishTree
+          ribbons={ribbons}
+          onSelect={(id) => setSelected(all.find((w) => w.id === id) ?? null)}
+          className="w-full"
+        />
+
+        {/* counter — under the tree, above the horizon, quiet */}
+        <div
+          className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2"
+          style={{ bottom: "120px" }}
+        >
+          <p className="text-center font-display text-[14px] italic tracking-wide text-star-dim">
+            Bu ağaçta <span className="text-gold">127.948</span> dilek
+          </p>
+        </div>
+      </div>
+
+      {/* filter overlay — hidden by default, slides up from the bottom */}
+      <AnimatePresence>
+        {showFilters && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowFilters(false)}
+            className="fixed inset-0 z-[70] flex items-end justify-center pb-32"
+            style={{ background: "rgba(8, 5, 31, 0.7)", backdropFilter: "blur(8px)" }}
+          >
+            <motion.div
+              initial={{ y: 40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 40, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 260, damping: 26 }}
+              onClick={(e) => e.stopPropagation()}
+              className="flex flex-wrap items-center justify-center gap-2 px-6"
+            >
+              {FILTERS.map((f) => {
+                const active = filter === f.id
+                return (
+                  <button
+                    key={f.id}
+                    onClick={() => {
+                      setFilter(f.id)
+                      setShowFilters(false)
+                    }}
+                    style={{ padding: "6px 14px" }}
+                    className={cn(
+                      "rounded-full font-ritual text-[11px] uppercase tracking-ritual transition-all",
+                      active
+                        ? "border border-gold text-gold-bright shadow-[0_0_18px_rgba(212,175,55,0.4)]"
+                        : "border border-gold/30 text-star-dim hover:border-gold/60",
+                    )}
+                  >
+                    {f.label}
+                  </button>
+                )
+              })}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* add wish FAB — reuses SacredButton */}
+      <div className="fixed bottom-24 left-1/2 z-40 -translate-x-1/2">
+        <SacredButton variant="solid" onClick={() => setAdding(true)}>
+          <Plus className="h-4 w-4" strokeWidth={2} />
+          Dilek Bağla
+        </SacredButton>
+      </div>
+
+      {/* ribbon detail overlay */}
+      <AnimatePresence>
+        {selected && (
+          <Overlay onClose={() => setSelected(null)}>
+            <div className="flex flex-col items-center gap-4 text-center">
+              <span
+                className="h-3 w-3 rounded-full"
+                style={{ backgroundColor: selectedColor, boxShadow: `0 0 12px ${selectedColor}` }}
+              />
+              <p className="text-pretty font-display text-2xl italic leading-relaxed text-star">
+                {`"${selected.text}"`}
+              </p>
+              <p className="flex items-center gap-1.5 text-xs text-star-faint">
+                <MapPin className="h-3.5 w-3.5" strokeWidth={1.6} />
+                {selected.city}
+              </p>
+              <button
+                onClick={() => setAmened((a) => ({ ...a, [selected.id]: true }))}
+                disabled={amened[selected.id]}
+                className={cn(sacredButtonClass("gold"), "mt-2")}
+              >
+                <Sparkles className="h-4 w-4" strokeWidth={1.8} />
+                {amened[selected.id] ? "Âmin dedin" : "Bu dileğe âmin de"}
+              </button>
+              <p className="text-xs text-star-faint">
+                {(selected.amens + (amened[selected.id] ? 1 : 0)).toLocaleString("tr-TR")} kardeş âmin dedi
+              </p>
+            </div>
+          </Overlay>
+        )}
+      </AnimatePresence>
+
+      {/* add wish modal */}
+      <AnimatePresence>
+        {adding && (
+          <Overlay onClose={() => setAdding(false)}>
+            <div className="flex flex-col gap-4">
+              <div className="text-center">
+                <p className="font-ritual text-[10px] uppercase tracking-ritual text-gold/70">Dilek Bağla</p>
+                <h2 className="mt-1 font-display text-2xl font-semibold text-star">Kalbinden geçeni yaz</h2>
+              </div>
+              <MysticTextarea
+                value={draft}
+                onChange={(e) => setDraft(e.target.value.slice(0, MAX))}
+                placeholder="Ağaca bir kurdele bağla. Niyetin başkalarına ilham olsun."
+                rows={4}
+                autoFocus
+              />
+              <div className="flex items-center justify-between px-1">
+                <span className="flex items-center gap-2 text-xs text-star-faint">
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: ribbonColor(0) }}
+                  />
+                  Kurdele rengin
+                </span>
+                <span className="font-display tabular-nums text-xs text-star-faint">
+                  {draft.length}/{MAX}
+                </span>
+              </div>
+              <button
+                onClick={addWish}
+                disabled={!draft.trim()}
+                className={cn(sacredButtonClass("solid"), "w-full disabled:opacity-30")}
+              >
+                Ağaca Bağla
+              </button>
+            </div>
+          </Overlay>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+function Overlay({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-void/70 px-5 pb-6 backdrop-blur-sm sm:items-center"
+    >
+      <motion.div
+        initial={{ y: 40, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 40, opacity: 0 }}
+        transition={{ type: "spring", stiffness: 260, damping: 26 }}
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-md"
+      >
+        <RitualCard glow="gold" bordered className="w-full">
+          <button
+            onClick={onClose}
+            aria-label="Kapat"
+            className="absolute right-4 top-4 text-star-faint transition-colors hover:text-star-dim"
+          >
+            <X className="h-5 w-5" strokeWidth={1.6} />
+          </button>
+          {children}
+        </RitualCard>
+      </motion.div>
+    </motion.div>
+  )
+}

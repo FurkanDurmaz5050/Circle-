@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>Dilek Ağacı — Kâğıt Bağlanma Töreni (Prototip)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Spectral:ital,wght@0,400;1,400&family=DM+Sans:wght@400;500&family=Dancing+Script:wght@500;600;700&display=swap');
+
+:root{
+  --void:#08051f; --gold:#d4af37; --gold-bright:#e8b547; --gold-soft:#b8923a;
+  --star:#f8f9fa; --star-dim:#c8cde0; --star-faint:#6b7299;
+  --ritual:'Cinzel',serif; --display:'Spectral',serif; --sans:'DM Sans',sans-serif; --hand:'Dancing Script',cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(120% 80% at 50% -10%, #160f3a 0%, var(--void) 60%); font-family:var(--sans); color:var(--star); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:18px; min-height:100%}
+
+.phone{width:320px; border-radius:38px; padding:10px; background:linear-gradient(160deg,#1c1740,#0b0822); box-shadow:0 30px 80px rgba(0,0,0,.6), inset 0 0 0 1px rgba(212,175,55,.12)}
+.screen{position:relative; width:100%; aspect-ratio:300/640; overflow:hidden; border-radius:30px; perspective:1100px;
+  background:
+    radial-gradient(120% 75% at 50% -10%, rgba(120,70,160,.5), transparent 60%),
+    radial-gradient(100% 70% at 50% 112%, rgba(74,44,109,.5), transparent 62%),
+    radial-gradient(70% 50% at 80% 22%, rgba(120,190,235,.12), transparent 55%),
+    radial-gradient(75% 55% at 18% 78%, rgba(91,192,235,.08), transparent 60%),
+    linear-gradient(180deg,#0f0a2e 0%, #07041a 100%)}
+.screen svg{position:absolute; inset:0; width:100%; height:100%; display:block}
+.vignette{position:absolute; inset:0; z-index:6; pointer-events:none; background:radial-gradient(120% 90% at 50% 42%, transparent 55%, rgba(4,2,12,.55) 100%)}
+.grain{position:absolute; inset:0; z-index:7; pointer-events:none; opacity:.05; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.flash{position:absolute; inset:0; z-index:36; pointer-events:none; opacity:0; background:radial-gradient(120% 100% at 50% 45%, #ffffff, #fff6e0 60%, #f3e6c8)}
+
+.hud-top{position:absolute; top:0; left:0; right:0; z-index:8; display:flex; align-items:center; justify-content:space-between; padding:14px 16px; pointer-events:none}
+.hud-top .label{font-family:var(--ritual); font-size:10px; letter-spacing:.18em; color:var(--gold-soft); text-shadow:0 0 12px rgba(212,175,55,.4)}
+.counter{position:absolute; left:0; right:0; bottom:128px; z-index:8; text-align:center; font-family:var(--display); font-style:italic; font-size:13px; color:var(--star-dim); pointer-events:none; text-shadow:0 0 16px rgba(120,80,160,.5)}
+.counter b{color:var(--gold); font-style:normal; font-weight:400; display:inline-block}
+.counter.pop b{animation:numpop 1.1s ease-out}
+@keyframes numpop{0%{transform:scale(1)}30%{transform:scale(1.35); text-shadow:0 0 22px rgba(232,181,71,.9)}100%{transform:scale(1)}}
+
+.confirm{position:absolute; left:0; right:0; bottom:150px; z-index:9; text-align:center; font-family:var(--display); font-style:italic; font-size:15px; color:var(--gold-bright); opacity:0; pointer-events:none; text-shadow:0 0 20px rgba(232,181,71,.6)}
+
+.fab{position:absolute; left:50%; bottom:28px; transform:translateX(-50%); z-index:20; display:inline-flex; align-items:center; gap:8px; font-family:var(--ritual); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--void); background:linear-gradient(#ecc25a,var(--gold)); border:none; cursor:pointer; padding:12px 22px; border-radius:999px; transition:.3s; box-shadow:0 0 22px rgba(212,175,55,.3)}
+.fab:hover{box-shadow:0 0 34px rgba(212,175,55,.55); transform:translateX(-50%) translateY(-1px)}
+.fab .x{font-size:15px; line-height:1; margin-top:-1px}
+.energy{position:absolute; left:50%; bottom:80px; transform:translateX(-50%); z-index:19; display:inline-flex; align-items:center; gap:7px; white-space:nowrap; font-family:var(--ritual); font-size:9px; letter-spacing:.13em; text-transform:uppercase; color:#e9d6a2; background:rgba(38,20,66,.55); border:1px solid rgba(212,175,55,.4); cursor:pointer; padding:8px 15px; border-radius:999px; transition:.25s; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
+.energy:hover{border-color:rgba(232,196,120,.85); color:#fff1c4; box-shadow:0 0 22px rgba(150,90,200,.45)}
+.energy .spark{color:#e8b547; font-size:12px}
+.energy.busy{opacity:.5; pointer-events:none}
+
+.scroll{position:absolute; left:0; right:0; bottom:14px; z-index:22; opacity:0; pointer-events:none; transform:translateY(16px) scale(.96); transition:transform .4s cubic-bezier(.2,.8,.2,1), opacity .3s; display:flex; flex-direction:column; align-items:center; perspective:1000px}
+.scroll.open{opacity:1; pointer-events:auto; transform:none}
+/* the wish CARD — front (notYazma) flips to the cosmic back (notYazmaArkasi) */
+.flipcard{position:relative; width:196px; aspect-ratio:508/1361; perspective:900px; filter:drop-shadow(0 16px 26px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(232,196,120,.28))}
+.flipcard .fc3d{position:absolute; inset:0; transform-style:preserve-3d; transition:transform .85s cubic-bezier(.4,.05,.2,1)}
+.flipcard.flipped .fc3d{transform:rotateY(180deg)}
+.cardface{position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden}
+.cardface>img{width:100%; height:100%; display:block; object-fit:contain; -webkit-user-drag:none; user-select:none; pointer-events:none}
+.cf-back{transform:rotateY(180deg)}
+.cardta{position:absolute; top:45.5%; left:16%; width:68%; height:28.5%; border:none; outline:none; resize:none; background:transparent; font-family:var(--hand); font-weight:700; font-size:15.5px; line-height:27px; color:#b8860b; caret-color:#b8860b; text-align:center; overflow:hidden; text-shadow:0 0 3px rgba(255,205,90,.55), 0 0 7px rgba(232,180,70,.3)}
+.cardta::placeholder{color:rgba(150,110,30,.55); font-weight:600}
+@keyframes riseamb{0%{opacity:0; transform:translateY(0)}14%{opacity:var(--a)}100%{opacity:0; transform:translateY(var(--ry))}}
+.riseamb{animation:riseamb var(--d) ease-in infinite; animation-delay:var(--delay)}
+.cardctrl{display:flex; align-items:center; justify-content:center; gap:8px; width:196px; margin-top:11px; transition:opacity .3s}
+.cardctrl .nm{flex:1; min-width:0; border:1px solid rgba(232,196,120,.32); outline:none; background:rgba(18,9,38,.5); color:#eed79e; font-family:var(--hand); font-weight:600; font-size:15px; padding:7px 11px; border-radius:9px}
+.cardctrl .nm::placeholder{color:rgba(232,196,120,.4)}
+.cardctrl .tie{font-family:var(--ritual); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#2a1c08; background:linear-gradient(#e8c558,#cfa233); border:none; cursor:pointer; padding:9px 16px; border-radius:999px; box-shadow:0 2px 10px rgba(0,0,0,.45); transition:.2s; white-space:nowrap}
+.cardctrl .tie:hover{filter:brightness(1.07)}
+.cardctrl .tie:disabled{opacity:.4; cursor:not-allowed}
+/* hung niyet cards on the tree */
+.hungcards{position:absolute; inset:0; z-index:12; pointer-events:none; overflow:hidden}
+.niyetcard{position:absolute; left:0; top:0; transform-origin:top center; will-change:transform; filter:drop-shadow(0 5px 7px rgba(0,0,0,.55))}
+.niyetcard .nc-in{transform-origin:top center}
+.niyetcard img{width:100%; display:block}
+.niyetcard.sway{animation:cardsway var(--d) ease-in-out infinite; animation-delay:var(--delay)}
+@keyframes cardsway{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}}
+.nc-in.tremble{animation:tremblea .7s ease-in-out}
+/* the most recently bound niyet — settles in and keeps a soft golden glow so it clearly hangs on the tree */
+.niyetcard.latest{filter:drop-shadow(0 0 6px rgba(255,206,106,.8)) drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.niyetcard .nc-in.settle{animation:ncsettle .9s ease-out}
+@keyframes ncsettle{0%{transform:scale(2.6);opacity:.45}55%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes tremblea{0%,100%{transform:rotate(0) translateY(0)}15%{transform:rotate(-4.5deg) translateY(-1px)}32%{transform:rotate(4deg)}50%{transform:rotate(-3deg)}68%{transform:rotate(2.5deg)}84%{transform:rotate(-1.4deg)}}
+/* the flying card */
+.flycard{position:absolute; left:0; top:0; z-index:30; pointer-events:none; will-change:transform; perspective:760px; filter:drop-shadow(0 12px 18px rgba(0,0,0,.55))}
+.flycard .ncard{position:relative; width:100%; aspect-ratio:508/1361; transform-style:preserve-3d}
+.flycard .cardface>img{object-fit:contain}
+/* "Dileğin ağaca emanet edildi" */
+.emanet{position:absolute; left:0; right:0; bottom:46%; z-index:34; text-align:center; padding:0 24px; font-family:var(--display); font-style:italic; font-size:19px; color:#fbe9a6; opacity:0; pointer-events:none; text-shadow:0 0 20px rgba(232,196,120,.75), 0 0 46px rgba(232,196,120,.4)}
+
+.sound{position:absolute; top:12px; right:12px; z-index:25; width:30px; height:30px; display:grid; place-items:center; border-radius:50%; cursor:pointer; background:rgba(8,5,31,.4); border:1px solid rgba(212,175,55,.22); color:var(--gold-soft); transition:.25s}
+.sound:hover{color:var(--gold-bright); border-color:rgba(212,175,55,.5)}
+.sound svg{position:static; width:16px; height:16px}
+
+.screen.busy .fab,.screen.busy .scroll{pointer-events:none}
+
+@keyframes twinkle{0%,100%{opacity:var(--a)}50%{opacity:calc(var(--a) * .35)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.014)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinrev{to{transform:rotate(-360deg)}}
+@keyframes rootpulse{0%,100%{opacity:.4; transform:scale(1)}50%{opacity:.9; transform:scale(1.45)}}
+@keyframes beamflick{0%,100%{opacity:.18}50%{opacity:.42}}
+@keyframes corepulse{0%,100%{opacity:.6; transform:scale(1)}50%{opacity:1; transform:scale(1.3)}}
+@keyframes veinflow{0%,100%{opacity:.18}50%{opacity:.5}}
+@keyframes mineglow{0%,100%{filter:drop-shadow(0 0 2px rgba(232,181,71,.45))}50%{filter:drop-shadow(0 0 7px rgba(232,181,71,.9))}}
+@keyframes nebula{0%,100%{opacity:var(--o); transform:scale(1)}50%{opacity:calc(var(--o)*1.7); transform:scale(1.08)}}
+@keyframes firefly{0%{opacity:0; transform:translate(0,0)}15%{opacity:var(--a)}85%{opacity:var(--a)}100%{opacity:0; transform:translate(var(--dx),var(--dy))}}
+@keyframes raysh{0%,100%{opacity:.05}50%{opacity:.16}}
+@keyframes moonp{0%,100%{opacity:.5}50%{opacity:.8}}
+
+.twinkle{animation:twinkle var(--d) ease-in-out infinite}
+.sway{transform-box:fill-box; transform-origin:50% 0%; animation:sway var(--d) ease-in-out infinite; animation-delay:var(--delay)}
+.breathe{transform-box:view-box; transform-origin:200px 620px; animation:breathe 6.5s ease-in-out infinite}
+.mandala{transform-box:view-box; transform-origin:200px 300px; animation:spin 260s linear infinite}
+.mandala2{transform-box:view-box; transform-origin:200px 300px; animation:spinrev 200s linear infinite}
+.rootpulse{transform-box:fill-box; transform-origin:center; animation:rootpulse 7s ease-in-out infinite; animation-delay:var(--delay)}
+.beam{animation:beamflick 8s ease-in-out infinite; animation-delay:var(--delay)}
+.core{transform-box:view-box; transform-origin:200px 875px; animation:corepulse 6s ease-in-out infinite}
+.vein{animation:veinflow 5s ease-in-out infinite; animation-delay:var(--delay)}
+.mine{animation:mineglow 3.4s ease-in-out infinite}
+.neb{transform-box:fill-box; transform-origin:center; animation:nebula var(--d) ease-in-out infinite; animation-delay:var(--delay)}
+.firefly{animation:firefly var(--d) ease-in-out infinite; animation-delay:var(--delay)}
+.ray{animation:raysh var(--d) ease-in-out infinite; animation-delay:var(--delay)}
+.moon{animation:moonp 9s ease-in-out infinite}
+
+.hint{font-family:var(--ritual); font-size:9px; letter-spacing:.16em; text-transform:uppercase; color:var(--star-faint); text-align:center}
+.hint b{color:var(--gold-soft); font-weight:400; cursor:pointer}
+
+@media (max-width:520px){
+  body{padding:0; gap:0; justify-content:flex-start; background:#07041a}
+  .phone{width:100%; max-width:100%; padding:0; border-radius:0; box-shadow:none; background:transparent}
+  .screen{aspect-ratio:auto; height:100vh; height:100dvh; border-radius:0}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion: reduce){.twinkle,.breathe,.mandala,.mandala2,.rootpulse,.beam,.core,.vein,.mine,.neb,.firefly,.ray,.moon{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="screen" id="screen">
+    <svg viewBox="0 0 400 900" preserveAspectRatio="xMidYMid slice" fill="none" aria-label="Dilek ağacı">
+      <defs>
+        <radialGradient id="moon" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(255,246,214,.9)"/><stop offset="35%" stop-color="rgba(232,210,150,.35)"/><stop offset="100%" stop-color="rgba(232,210,150,0)"/>
+        </radialGradient>
+        <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(236,206,140,.11)"/><stop offset="100%" stop-color="rgba(236,206,140,0)"/>
+        </linearGradient>
+        <linearGradient id="divineRay" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(255,247,214,.85)"/><stop offset="55%" stop-color="rgba(244,214,150,.4)"/><stop offset="100%" stop-color="rgba(244,214,150,0)"/>
+        </linearGradient>
+        <linearGradient id="limb" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#4a3008"/><stop offset="30%" stop-color="#9c6f23"/><stop offset="52%" stop-color="#e9c863"/><stop offset="74%" stop-color="#a9781f"/><stop offset="100%" stop-color="#3d2906"/>
+        </linearGradient>
+        <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#3d2906"/><stop offset="25%" stop-color="#9c6f23"/><stop offset="50%" stop-color="#f4e09a"/><stop offset="75%" stop-color="#b0801f"/><stop offset="100%" stop-color="#34230a"/>
+        </linearGradient>
+        <linearGradient id="root" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#2e1f08"/><stop offset="50%" stop-color="#a9781f"/><stop offset="100%" stop-color="#2e1f08"/>
+        </linearGradient>
+        <linearGradient id="leaf" x1="0" y1="1" x2="0.35" y2="0">
+          <stop offset="0%" stop-color="#137058"/><stop offset="55%" stop-color="#37b98c"/><stop offset="100%" stop-color="#9df2c8"/>
+        </linearGradient>
+        <linearGradient id="leafDark" x1="0" y1="1" x2="0.35" y2="0">
+          <stop offset="0%" stop-color="#0d4d42"/><stop offset="60%" stop-color="#1f8a6c"/><stop offset="100%" stop-color="#54cca0"/>
+        </linearGradient>
+        <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2"/></filter>
+        <filter id="leafGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter>
+        <radialGradient id="wt-core" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(232,181,71,.95)"/><stop offset="55%" stop-color="rgba(91,192,235,.5)"/><stop offset="100%" stop-color="rgba(91,192,235,0)"/>
+        </radialGradient>
+        <radialGradient id="wt-root-pulse" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(232,181,71,.95)"/><stop offset="60%" stop-color="rgba(212,175,55,.5)"/><stop offset="100%" stop-color="rgba(212,175,55,0)"/>
+        </radialGradient>
+        <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(212,175,55,.16)"/><stop offset="60%" stop-color="rgba(150,90,180,.07)"/><stop offset="100%" stop-color="rgba(212,175,55,0)"/>
+        </radialGradient>
+        <linearGradient id="wt-horizon" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="rgba(212,175,55,0)"/><stop offset="50%" stop-color="rgba(212,175,55,.9)"/><stop offset="100%" stop-color="rgba(212,175,55,0)"/>
+        </linearGradient>
+        <radialGradient id="wt-horizon-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(212,175,55,.4)"/><stop offset="100%" stop-color="rgba(212,175,55,0)"/>
+        </radialGradient>
+        <linearGradient id="wt-earth" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(5,2,8,0)"/><stop offset="100%" stop-color="rgba(5,2,8,.55)"/>
+        </linearGradient>
+        <radialGradient id="mound" cx="50%" cy="38%" r="62%">
+          <stop offset="0%" stop-color="#2a1a0b"/><stop offset="60%" stop-color="#1a1006"/><stop offset="100%" stop-color="rgba(18,11,5,0)"/>
+        </radialGradient>
+        <radialGradient id="bloom" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(255,247,224,.95)"/><stop offset="40%" stop-color="rgba(232,181,71,.6)"/><stop offset="100%" stop-color="rgba(232,181,71,0)"/>
+        </radialGradient>
+        <radialGradient id="paper-age" cx="50%" cy="42%" r="62%">
+          <stop offset="0%" stop-color="rgba(24,10,46,0)"/><stop offset="72%" stop-color="rgba(24,10,46,0)"/><stop offset="100%" stop-color="rgba(18,7,38,.55)"/>
+        </radialGradient>
+        <linearGradient id="paper-sheen" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="rgba(216,188,255,.55)"/><stop offset="40%" stop-color="rgba(216,188,255,0)"/>
+        </linearGradient>
+      </defs>
+
+      <image id="bg" href="arkaplan.png" x="0" y="0" width="400" height="900" preserveAspectRatio="xMidYMid slice"/>
+
+      <g id="sparkles"></g>
+
+      <g id="canopy">
+        <g id="papers"></g>
+        <g id="ceremony"></g>
+      </g>
+    </svg>
+
+    <div class="vignette"></div>
+    <div class="grain"></div>
+    <div class="flash" id="flash"></div>
+    <div class="hungcards" id="hungcards"></div>
+    <div class="emanet" id="emanet"></div>
+
+    <div class="hud-top"><span class="label">DİLEK AĞACI</span></div>
+    <div class="counter" id="counter">Bu ağaçta <b id="count">127.948</b> dilek</div>
+    <div class="confirm" id="confirm">Niyetin ağaca ulaştı ✦</div>
+    <div class="confirm" id="toast" style="bottom:184px"></div>
+
+    <button class="sound" id="sound" aria-label="Ses"></button>
+    <button class="fab" id="fab"><span class="x">✦</span> Niyet Gönder</button>
+
+    <div class="scroll" id="panel">
+      <div class="flipcard" id="flipcard">
+        <div class="fc3d">
+          <div class="cardface cf-front">
+            <img src="notYazma.png" alt="">
+            <textarea id="draft" class="cardta" maxlength="220" placeholder="Dileğini buraya yaz…"></textarea>
+          </div>
+          <div class="cardface cf-back"><img src="notYazmaArkasi.png" alt=""></div>
+        </div>
+      </div>
+      <div class="cardctrl" id="cardctrl">
+        <button class="tie" id="tie" disabled>Niyeti Gönder</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="hint">prototip · niyet altın harflerle yazılır, katlanıp ağaca yolculuğa çıkar · <b id="resetHint">sahneyi sıfırla</b></div>
+
+<script>
+const SVGNS='http://www.w3.org/2000/svg', XHTML='http://www.w3.org/1999/xhtml';
+const $=s=>document.querySelector(s);
+const el=(n,a={})=>{const e=document.createElementNS(SVGNS,n);for(const k in a)e.setAttribute(k,a[k]);return e;};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const f1=v=>Math.round(v*10)/10;
+
+/* seeded RNG so the tree looks the same every visit */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let R=mulberry32(20260619);
+
+const PAPER_TINTS=['#3a2358','#321d4e','#2c1a44','#412a60','#2a1640','#372052'];
+const paperTint=i=>PAPER_TINTS[(i*5)%PAPER_TINTS.length];
+
+/* ── procedural tree: tapered limbs + tip points ─────────── */
+function growTree(){
+  const limbs=[], tips=[];
+  function grow(x,y,ang,len,w,depth){
+    const ex=x+Math.cos(ang)*len, ey=y+Math.sin(ang)*len;
+    const curve=(R()-0.5)*len*0.5;
+    const mx=(x+ex)/2+Math.cos(ang+Math.PI/2)*curve, my=(y+ey)/2+Math.sin(ang+Math.PI/2)*curve;
+    limbs.push({x,y,mx,my,ex,ey,w,depth});
+    if(depth<=0||len<9){tips.push({x:ex,y:ey,dir:ang}); return;}
+    const n=depth>=4?3:(R()<0.35?2:3);
+    for(let i=0;i<n;i++){
+      const off=(i-(n-1)/2);
+      let na=ang+off*(0.52+R()*0.24)+(R()-0.5)*0.14;
+      na=na*0.9+(-Math.PI/2)*0.1;                    // gentle upward bias
+      grow(ex,ey,na,len*(0.76+R()*0.1),w*0.66,depth-1);
+    }
+  }
+  grow(200,478,-Math.PI/2,100,22,5);
+  return {limbs,tips};
+}
+function growRoots(){
+  const limbs=[], tips=[];
+  function grow(x,y,ang,len,w,depth){
+    const ex=x+Math.cos(ang)*len, ey=y+Math.sin(ang)*len;
+    const curve=(R()-0.5)*len*0.4;
+    const mx=(x+ex)/2+Math.cos(ang+Math.PI/2)*curve, my=(y+ey)/2+Math.sin(ang+Math.PI/2)*curve;
+    limbs.push({x,y,mx,my,ex,ey,w,depth});
+    if(depth<=0||len<12){tips.push({x:ex,y:ey}); return;}
+    const n=R()<0.4?2:3;
+    for(let i=0;i<n;i++){
+      const off=(i-(n-1)/2);
+      let na=ang+off*(0.5+R()*0.24)+(R()-0.5)*0.12;
+      na=na*0.84+(Math.PI/2)*0.16;                   // downward bias
+      grow(ex,ey,na,len*(0.74+R()*0.1),w*0.66,depth-1);
+    }
+  }
+  grow(200,624,Math.PI/2,80,20,4);
+  return {limbs,tips};
+}
+/* tapered limb with width at BOTH ends (full, not spiky), bent through mid */
+function limbPath(b){
+  const a0=Math.atan2(b.my-b.y,b.mx-b.x), a1=Math.atan2(b.ey-b.my,b.ex-b.mx), mn=(a0+a1)/2+Math.PI/2;
+  const w0=b.w/2, w1=Math.max(0.7,b.w*0.62/2), mo=(w0+w1)/2;
+  const slx=b.x+Math.cos(a0+Math.PI/2)*w0, sly=b.y+Math.sin(a0+Math.PI/2)*w0;
+  const srx=b.x-Math.cos(a0+Math.PI/2)*w0, sry=b.y-Math.sin(a0+Math.PI/2)*w0;
+  const elx=b.ex+Math.cos(a1+Math.PI/2)*w1, ely=b.ey+Math.sin(a1+Math.PI/2)*w1;
+  const erx=b.ex-Math.cos(a1+Math.PI/2)*w1, ery=b.ey-Math.sin(a1+Math.PI/2)*w1;
+  const mlx=b.mx+Math.cos(mn)*mo, mly=b.my+Math.sin(mn)*mo, mrx=b.mx-Math.cos(mn)*mo, mry=b.my-Math.sin(mn)*mo;
+  return `M ${f1(slx)} ${f1(sly)} Q ${f1(mlx)} ${f1(mly)} ${f1(elx)} ${f1(ely)} L ${f1(erx)} ${f1(ery)} Q ${f1(mrx)} ${f1(mry)} ${f1(srx)} ${f1(sry)} Z`;
+}
+/* a thin lit edge along the limb (light from upper-left) → metallic sheen */
+function limbHighlight(b){
+  const ang=Math.atan2(b.ey-b.y,b.ex-b.x);
+  let nx=Math.cos(ang+Math.PI/2), ny=Math.sin(ang+Math.PI/2);
+  if(nx*-0.5+ny*-0.86<0){nx=-nx;ny=-ny;}
+  const o=b.w*0.2;
+  return `M ${f1(b.x+nx*o)} ${f1(b.y+ny*o)} Q ${f1(b.mx+nx*o)} ${f1(b.my+ny*o)} ${f1(b.ex+nx*o*0.5)} ${f1(b.ey+ny*o*0.5)}`;
+}
+/* lush leaf cluster (teal→green) growing out along the branch tip */
+function leafPath(L){return `M0 0 C ${f1(L*0.46)} ${f1(-L*0.18)}, ${f1(L*0.5)} ${f1(-L*0.72)}, 0 ${f1(-L)} C ${f1(-L*0.5)} ${f1(-L*0.72)}, ${f1(-L*0.46)} ${f1(-L*0.18)}, 0 0 Z`;}
+function leafCluster(tip){
+  const g=el('g',{transform:`translate(${f1(tip.x)} ${f1(tip.y)}) rotate(${f1((tip.dir||-Math.PI/2)*180/Math.PI+90)})`});
+  const n=5+Math.floor(R()*4);
+  for(let i=0;i<n;i++){
+    const along=4+i*(2.8+R()*2.6), side=(i%2?1:-1), ang=side*(22+R()*26), L=10+R()*9;
+    const lf=el('g',{transform:`translate(${f1(side*2)} ${f1(-along)}) rotate(${f1(ang)})`});
+    lf.appendChild(el('path',{d:leafPath(L),fill:R()<0.32?'url(#leafDark)':'url(#leaf)',stroke:'rgba(8,55,42,.35)','stroke-width':.3}));
+    lf.appendChild(el('path',{d:`M0 0 L0 ${f1(-L*0.82)}`,stroke:'rgba(225,255,242,.3)','stroke-width':.4}));
+    g.appendChild(lf);
+  }
+  const Lt=10+R()*6, lt=el('g',{transform:`translate(0 ${f1(-(5+n*2.5))})`});
+  lt.appendChild(el('path',{d:leafPath(Lt),fill:'url(#leaf)'})); g.appendChild(lt);
+  return g;
+}
+
+const TREE=growTree(), ROOT=growRoots();
+
+/* choose hanging slots from the upper tips (well spread) */
+let SLOTS=TREE.tips.filter(t=>t.y<560).sort((a,b)=>a.y-b.y);
+(function shuffleTail(){ for(let i=SLOTS.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[SLOTS[i],SLOTS[j]]=[SLOTS[j],SLOTS[i]];} })();
+const EMPTY=[{x:120,y:412},{x:180,y:398},{x:240,y:405},{x:300,y:424},{x:150,y:438},{x:212,y:432}];
+const EXISTING=[{x:82,y:332},{x:132,y:302},{x:186,y:286},{x:244,y:296},{x:300,y:318},{x:344,y:348},{x:108,y:372},{x:166,y:352},{x:236,y:352},{x:292,y:374}].map((t,i)=>({x:t.x,y:t.y,s:.85+(i%3)*.12,d:4.6+(i%4)*.5,delay:(i*0.7)%3}));
+
+/* stars / nebula / rays / fireflies data */
+const STARS=[];
+for(let i=0;i<30;i++)STARS.push({x:R()*400,y:R()*300,r:.6+R()*2,a:.4+R()*.55,d:4+R()*5});
+const BIGSTARS=[{x:80,y:34,r:4.5,bx:96,by:240,b:0},{x:206,y:18,r:5,bx:206,by:200,b:2.7},{x:322,y:44,r:4.5,bx:316,by:240,b:5.3}];
+const NEBULA=[{x:120,y:120,rx:150,ry:120,c:'rgba(120,70,170,1)',o:.16,d:14},{x:300,y:240,rx:140,ry:110,c:'rgba(91,150,235,1)',o:.1,d:18},{x:90,y:430,rx:120,ry:140,c:'rgba(150,80,180,1)',o:.12,d:16},{x:320,y:470,rx:130,ry:120,c:'rgba(120,70,170,1)',o:.1,d:20},{x:200,y:300,rx:170,ry:150,c:'rgba(170,110,200,1)',o:.08,d:22}];
+
+function flowerOfLife(r){const p=[[0,0]],at=(d,deg)=>[+(d*Math.cos(deg*Math.PI/180)).toFixed(2),+(d*Math.sin(deg*Math.PI/180)).toFixed(2)];for(let a=0;a<360;a+=60)p.push(at(r,a));for(let a=30;a<360;a+=60)p.push(at(r*Math.sqrt(3),a));for(let a=0;a<360;a+=60)p.push(at(r*2,a));return p;}
+
+(function build(){
+  populateSparkles();
+})();
+
+/* deckled / torn paper sheet */
+function tornPath(w,h,amp){
+  const x0=-w/2,x1=w/2,Rn=()=>(Math.random()*2-1)*amp;
+  const seg=(n,fn)=>{const a=[];for(let i=0;i<=n;i++)a.push(fn(i/n));return a;};
+  let p=[];
+  p=p.concat(seg(5,t=>[x0+(x1-x0)*t, Rn()]));
+  p=p.concat(seg(6,t=>[x1+Rn(), h*t]).slice(1));
+  p=p.concat(seg(5,t=>[x1-(x1-x0)*t, h+Rn()]).slice(1));
+  p=p.concat(seg(6,t=>[x0+Rn(), h-h*t]).slice(1,-1));
+  return 'M '+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L ')+' Z';
+}
+function agePaper(target,w,h,tint,mine,amp){
+  const d=tornPath(w,h,amp);
+  target.appendChild(el('path',{d,transform:`translate(${amp*.5} ${amp*.6})`,fill:'rgba(8,3,20,.45)'}));
+  target.appendChild(el('path',{d,fill:tint,stroke:mine?'rgba(232,196,120,.85)':'rgba(150,110,210,.45)','stroke-width':mine?.8:.5,'stroke-linejoin':'round'}));
+  target.appendChild(el('path',{d,fill:'url(#paper-age)'}));
+  target.appendChild(el('rect',{x:-w/2+amp,y:amp,width:w-2*amp,height:h*.4,fill:'url(#paper-sheen)',opacity:mine?.5:.28}));
+  target.appendChild(el('ellipse',{cx:-w*.16,cy:h*.5,rx:w*.18,ry:h*.12,fill:'rgba(150,110,210,.12)'}));
+  target.appendChild(el('ellipse',{cx:w*.22,cy:h*.7,rx:w*.12,ry:h*.1,fill:'rgba(150,110,210,.1)'}));
+}
+function svgPt(p){
+  const cer=$('#ceremony'), svg=cer.ownerSVGElement, sRect=screen.getBoundingClientRect();
+  let ctm=null; try{ctm=cer.getScreenCTM();}catch(e){}
+  if(!ctm||!svg.createSVGPoint) return [(sRect.width||300)/2,(sRect.height||640)*0.4];
+  const sp=svg.createSVGPoint(); sp.x=p[0]; sp.y=p[1]; const r=sp.matrixTransform(ctm); return [r.x-sRect.left, r.y-sRect.top];
+}
+/* PLACEHOLDER for the future AI rewrite — for now a gentle polish so the change is visible */
+function transformWish(t){
+  let s=(t||'').trim().replace(/\s+/g,' ');
+  if(s) s=s.charAt(0).toLocaleUpperCase('tr')+s.slice(1);
+  if(s && !/[.!?…]$/.test(s)) s+='.';
+  return s;
+}
+function placeCard(slot,scale){
+  const xy=svgPt([slot.x,slot.y]);
+  const W=196*scale;
+  const card=document.createElement('div'); card.className='niyetcard sway';
+  card.style.width=W.toFixed(1)+'px';
+  /* konum left/top ile (ortalamak için negatif margin): sway animasyonu transform:rotate kullandığı için
+     konumu transform'a koyarsak animasyon onu eziyor ve kart sol-üste sıçrıyordu */
+  card.style.left=xy[0].toFixed(1)+'px';
+  card.style.top=xy[1].toFixed(1)+'px';
+  card.style.marginLeft=(-W/2).toFixed(1)+'px';
+  card.style.setProperty('--d',(4+Math.random()*2.4).toFixed(1)+'s');
+  card.style.setProperty('--delay',(Math.random()*3).toFixed(1)+'s');
+  const inner=document.createElement('div'); inner.className='nc-in';
+  const img=document.createElement('img'); img.src='notYazma.png'; img.alt='';
+  inner.appendChild(img); card.appendChild(inner);
+  $('#hungcards').appendChild(card); return card;
+}
+function placeInitialCards(){ $('#hungcards').innerHTML=''; EXISTING.slice(0,6).forEach(s=>placeCard(s,0.17)); }
+function trembleAll(){
+  [...document.querySelectorAll('.niyetcard .nc-in')].forEach((n,i)=>setTimeout(()=>{ n.classList.remove('tremble'); void n.offsetWidth; n.classList.add('tremble'); setTimeout(()=>n.classList.remove('tremble'),760); }, i*45));
+}
+function energyToColumn(from){
+  const cer=$('#ceremony'), tx=200, ty=24;
+  const line=el('line',{x1:from[0],y1:from[1],x2:tx,y2:ty,stroke:'rgba(255,235,170,0)','stroke-width':3,'stroke-linecap':'round'});
+  cer.appendChild(line);
+  line.animate([{stroke:'rgba(255,235,170,0)'},{stroke:'rgba(255,238,180,.7)',offset:.3},{stroke:'rgba(255,235,170,0)'}],{duration:1400,easing:'ease-out'});
+  setTimeout(()=>line.remove(),1500);
+  for(let i=0;i<16;i++){
+    const sx=from[0]+(Math.random()*22-11), sy=from[1]+(Math.random()*10-5);
+    const p=el('circle',{cx:sx,cy:sy,r:1+Math.random()*1.7,fill:Math.random()<.5?'#fff3d0':'#ffce6a',opacity:.95});
+    cer.appendChild(p);
+    const dx=(tx-sx)*(0.55+Math.random()*0.45), dy=(ty-sy)*(0.65+Math.random()*0.35);
+    p.animate([{transform:'translate(0,0)',opacity:.95},{transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`,opacity:0}],{duration:1100+Math.random()*800,easing:'cubic-bezier(.3,.5,.35,1)',delay:i*38,fill:'forwards'});
+    setTimeout(()=>p.remove(),2200+i*38);
+  }
+}
+function showEmanet(msg){
+  const m=$('#emanet'); m.textContent=msg;
+  m.animate([{opacity:0,transform:'translateY(10px) scale(.96)'},{opacity:1,transform:'translateY(0) scale(1)',offset:.18},{opacity:1,transform:'translateY(0) scale(1)',offset:.8},{opacity:0,transform:'translateY(-8px)'}],{duration:3200,easing:'ease-in-out'});
+}
+/* ambient glimmer: twinkling gold sparkles + a few that slowly rise from the ground */
+function populateSparkles(){
+  const g=$('#sparkles'); if(!g) return; g.innerHTML='';
+  for(let i=0;i<26;i++){
+    const c=el('circle',{cx:(20+Math.random()*360).toFixed(0),cy:(90+Math.random()*560).toFixed(0),r:(0.6+Math.random()*1.9).toFixed(1),fill:Math.random()<.4?'#fff6d8':'#ffd874',class:'twinkle'});
+    c.style.setProperty('--a',(0.4+Math.random()*0.5).toFixed(2)); c.style.setProperty('--d',(2.2+Math.random()*3.6).toFixed(1)+'s');
+    c.style.filter='drop-shadow(0 0 2px rgba(255,210,120,.85))'; g.appendChild(c);
+  }
+  for(let i=0;i<12;i++){
+    const c=el('circle',{cx:(40+Math.random()*320).toFixed(0),cy:(650+Math.random()*180).toFixed(0),r:(0.7+Math.random()*1.6).toFixed(1),fill:'#ffce6a',class:'riseamb'});
+    c.style.setProperty('--a',(0.5+Math.random()*0.4).toFixed(2)); c.style.setProperty('--d',(5+Math.random()*5).toFixed(1)+'s'); c.style.setProperty('--delay',(Math.random()*6).toFixed(1)+'s'); c.style.setProperty('--ry',(-(300+Math.random()*360)).toFixed(0)+'px');
+    c.style.filter='drop-shadow(0 0 2px rgba(255,210,120,.85))'; g.appendChild(c);
+  }
+}
+/* a sudden surge of light + sparkles rising from the ground up to the sun */
+function groundToSun(){
+  const cer=$('#ceremony'), sunX=200, sunY=36;
+  const beam=el('path',{d:`M ${sunX-46} 0 L ${sunX-12} 640 L ${sunX+12} 640 L ${sunX+46} 0 Z`,fill:'url(#divineRay)',opacity:0});
+  cer.appendChild(beam); beam.animate([{opacity:0},{opacity:.9,offset:.1},{opacity:.5,offset:.45},{opacity:.28,offset:.72},{opacity:0}],{duration:3200,easing:'ease-out'}); setTimeout(()=>beam.remove(),3300);
+  for(let i=0;i<70;i++){
+    const gx=36+Math.random()*328, gy=700+Math.random()*190;
+    const p=el('circle',{cx:gx,cy:gy,r:(1+Math.random()*2.4).toFixed(1),fill:Math.random()<.5?'#fff3d0':'#ffce6a',opacity:0});
+    cer.appendChild(p);
+    const dur=1600+Math.random()*1500, dx=(sunX-gx)*(0.45+Math.random()*0.5), dy=(sunY-gy)*(0.72+Math.random()*0.28);
+    p.animate([{transform:'translate(0,0)',opacity:0},{transform:`translate(${(dx*0.3).toFixed(1)}px,${(dy*0.3).toFixed(1)}px)`,opacity:.95,offset:.2},{transform:`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`,opacity:0}],{duration:dur,easing:'cubic-bezier(.25,.55,.3,1)',delay:Math.random()*900,fill:'forwards'});
+    setTimeout(()=>p.remove(),dur+1000);
+  }
+}
+
+/* ── wind path: meandering, direction-changing gust ─────── */
+function windPath(start,slot){
+  const pts=[start.slice()];
+  const dx=slot.x-start[0], dy=slot.y-start[1];
+  const steps=4;
+  for(let i=1;i<=steps;i++){
+    const fr=i/(steps+1), bx=start[0]+dx*fr, by=start[1]+dy*fr;
+    const side=(i%2?1:-1), amp=95*Math.sin(Math.PI*fr);
+    pts.push([bx+side*amp*(0.55+R()*0.9), by-(R()*46)]);
+  }
+  pts.push([slot.x,slot.y]);
+  return pts;
+}
+function catmull(pts,t){
+  const n=pts.length-1, seg=Math.min(n-1,Math.floor(t*n)), lt=t*n-seg;
+  const p0=pts[Math.max(0,seg-1)],p1=pts[seg],p2=pts[seg+1],p3=pts[Math.min(n,seg+2)];
+  const t2=lt*lt,t3=t2*lt, c=(a,b,cc,d)=>0.5*((2*b)+(-a+cc)*lt+(2*a-5*b+4*cc-d)*t2+(-a+3*b-3*cc+d)*t3);
+  return [c(p0[0],p1[0],p2[0],p3[0]),c(p0[1],p1[1],p2[1],p3[1])];
+}
+const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+/* ── audio: synthesized singing bowl ────────────────────── */
+let actx,master,muted=false;
+function audioOn(){
+  if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=0;master.connect(actx.destination);}
+  if(actx.state==='suspended')actx.resume();
+  master.gain.setTargetAtTime(muted?0:0.5,actx.currentTime,0.05);
+}
+function bowl(base,dur,peak){
+  if(!actx)return; const t0=actx.currentTime+0.01;
+  const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.Q.value=.4;lp.connect(master);
+  [[1,1],[2.74,.5],[5.4,.26],[8.1,.14]].forEach(([ratio,amp],i)=>{
+    const mk=det=>{const o=actx.createOscillator();o.type='sine';o.frequency.value=base*ratio;if(det)o.detune.value=det;const g=actx.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(peak*amp,t0+.05);g.gain.exponentialRampToValueAtTime(.0001,t0+dur*(1-i*.12));o.connect(g);g.connect(lp);o.start(t0);o.stop(t0+dur+.2);};
+    mk(0); if(i===0)mk(6);
+  });
+}
+
+const screen=$('#screen');
+let busy=false, nextSlot=0, planted=0;
+const BASE_COUNT=127948;
+const BIND_SCALE=0.045;  // çok çok küçük: niyet ağaca asılı kaldığında uzaktaki minik bir not gibi
+
+function panelStart(){
+  const cer=$('#ceremony'), svg=cer.ownerSVGElement;
+  try{
+    const m=cer.getScreenCTM(), r=$('#panel').getBoundingClientRect();
+    if(!m||!svg.createSVGPoint||!r.width)throw 0;
+    const p=svg.createSVGPoint(); p.x=r.left+r.width/2; p.y=r.top+r.height*0.34;
+    const loc=p.matrixTransform(m.inverse()), uPerPx=1/Math.hypot(m.a,m.b);
+    let sc=(r.width*uPerPx)/150; sc=Math.max(.8,Math.min(1.7,sc));
+    return {start:[loc.x,loc.y],scale:sc};
+  }catch(e){return {start:[200,560],scale:1.1};}
+}
+
+async function cardCeremony(text){
+  if(busy)return; busy=true; screen.classList.add('busy');
+  audioOn(); fab.style.opacity=0; fab.style.pointerEvents='none';
+  const slot=EMPTY[nextSlot%EMPTY.length]; nextSlot++;
+  const flip=$('#flipcard'), ta=$('#draft'), ctrl=$('#cardctrl');
+  ctrl.style.opacity='0'; ctrl.style.pointerEvents='none';
+
+  /* 1 ── the card turns to its cosmic back — the niyet is being woven */
+  bowl(196,5,0.32); flip.classList.add('flipped');
+  await wait(950);
+
+  /* 2 ── (placeholder) the wish is transformed while hidden on the back */
+  ta.value=transformWish(text); ta.readOnly=true;
+  await wait(750);
+
+  /* 3 ── flip back — the transformed niyet glows on the card */
+  flip.classList.remove('flipped'); flashScreen(.35,2200); bowl(392,3,0.16);
+  await wait(900);
+
+  /* 4 ── hold 4 seconds on the transformed niyet */
+  await wait(4000);
+
+  /* 5 ── the card flies up toward a branch */
+  const cr=flip.getBoundingClientRect(), sRect=screen.getBoundingClientRect();
+  const fly=document.createElement('div'); fly.className='flycard'; fly.style.width=cr.width+'px';
+  const nc=document.createElement('div'); nc.className='ncard';
+  nc.innerHTML='<div class="cardface cf-front"><img src="notYazma.png" alt=""></div><div class="cardface cf-back"><img src="notYazmaArkasi.png" alt=""></div>';
+  fly.appendChild(nc); screen.appendChild(fly);
+  const s0=[cr.left-sRect.left+cr.width/2, cr.top-sRect.top+cr.height/2];
+  fly.style.transform=`translate(${s0[0].toFixed(1)}px,${s0[1].toFixed(1)}px) translate(-50%,-50%) scale(1)`;
+  panel.classList.remove('open');
+  ta.value=''; ta.readOnly=false; $('#tie').disabled=true; ctrl.style.opacity='1'; ctrl.style.pointerEvents='auto';
+  bowl(174.6,6,0.42);
+  const e1=svgPt([slot.x,slot.y]); const tsc=(196*BIND_SCALE)/cr.width;
+  const DUR=2600; let t0=performance.now();
+  await new Promise(res=>{ function fr(now){ let t=Math.min(1,(now-t0)/DUR), e=easeInOut(t);
+      const x=s0[0]+(e1[0]-s0[0])*e, y=s0[1]+(e1[1]-s0[1])*e - Math.sin(e*Math.PI)*64;
+      const sc=1+(tsc-1)*e, rot=Math.sin(t*Math.PI*2)*5;
+      fly.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+      nc.style.transform=`rotateY(${(e*360).toFixed(1)}deg)`;   // the same two-sided card turns once as it flies
+      if(t<1)requestAnimationFrame(fr); else res(); } requestAnimationFrame(fr); });
+  fly.remove();
+  const bound=placeCard(slot,BIND_SCALE);   // niyet ağaçta asılı kalır
+  document.querySelectorAll('.niyetcard.latest').forEach(n=>n.classList.remove('latest'));
+  bound.classList.add('latest');
+  const bIn=bound.querySelector('.nc-in'); if(bIn){bIn.classList.add('settle'); setTimeout(()=>bIn.classList.remove('settle'),760);}
+
+  /* 6 ── bind effects: tree glows, all cards tremble, energy rises to the light, message */
+  bowl(261.63,3.6,0.34);
+  treePulse(); flashScreen(.55,2800);
+  trembleAll();
+  burst(slot.x,slot.y);
+  groundToSun();
+  tickCounter();
+  await wait(2900);
+  showEmanet('Dileğin ağaca emanet edildi');
+  await wait(2600);
+  fab.style.opacity=1; fab.style.pointerEvents='auto';
+  screen.classList.remove('busy'); busy=false;
+}
+
+function spawnTrail(x,y){
+  const cer=$('#ceremony');
+  for(let k=0;k<2;k++){
+    const col=Math.random()<.25?'#fff3d0':(Math.random()<.5?'#c9a6f0':'#E8B547');
+    const m=el('circle',{cx:x+(Math.random()*14-7),cy:y+(Math.random()*14-7),r:.8+Math.random()*1.8,fill:col,opacity:.75});
+    m.style.filter='drop-shadow(0 0 2px rgba(232,196,120,.7))';
+    cer.appendChild(m);
+    m.animate([{opacity:.75,transform:'translateY(0) scale(1)'},{opacity:0,transform:`translate(${((Math.random()-0.5)*12).toFixed(1)}px,${(8+Math.random()*14).toFixed(1)}px) scale(.2)`}],{duration:1100+Math.random()*600,easing:'ease-out',fill:'forwards'});
+    setTimeout(()=>m.remove(),1800);
+  }
+}
+function burst(x,y){
+  const cer=$('#ceremony');
+  for(let i=0;i<22;i++){const a=(i/22)*Math.PI*2+Math.random()*.4, dist=20+Math.random()*38;
+    const p=el('circle',{cx:x,cy:y,r:1+Math.random()*1.9,fill:Math.random()<.5?'#fff7e0':'#E8B547',opacity:.95});
+    cer.appendChild(p);
+    p.animate([{transform:'translate(0,0) scale(1)',opacity:.95},{transform:`translate(${Math.cos(a)*dist}px,${Math.sin(a)*dist-8}px) scale(.2)`,opacity:0}],{duration:1200+Math.random()*600,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+    setTimeout(()=>p.remove(),1900);}
+}
+function shockwave(x,y){
+  const cer=$('#ceremony');
+  const r1=el('circle',{cx:x,cy:y,r:2,fill:'none',stroke:'rgba(232,181,71,.85)','stroke-width':1.4});
+  cer.appendChild(r1); r1.animate([{r:2,opacity:.85,'stroke-width':1.6},{r:54,opacity:0,'stroke-width':.3}],{duration:1100,easing:'ease-out',fill:'forwards'});
+  setTimeout(()=>r1.remove(),1200);
+}
+/* the whole screen dazzles white, then the brightness recedes slowly (like the eye recovering) */
+function flashScreen(peak,dur){
+  const f=$('#flash'); if(!f)return;
+  f.animate([
+    {opacity:0,offset:0},
+    {opacity:peak,offset:.05},
+    {opacity:peak*.82,offset:.16},
+    {opacity:peak*.5,offset:.4},
+    {opacity:peak*.22,offset:.68},
+    {opacity:peak*.07,offset:.86},
+    {opacity:0,offset:1}
+  ],{duration:dur,easing:'linear'});
+}
+/* a burst of light at the moment of "Gönder" — flash + ring + scattering sparks */
+function sendBurst(x,y){
+  const cer=$('#ceremony');
+  const fl=el('circle',{cx:x,cy:y,r:3,fill:'url(#bloom)'}); cer.appendChild(fl);
+  fl.animate([{r:3,opacity:1},{r:44,opacity:0}],{duration:760,easing:'ease-out',fill:'forwards'}); setTimeout(()=>fl.remove(),820);
+  const rg=el('circle',{cx:x,cy:y,r:4,fill:'none',stroke:'rgba(232,196,120,.9)','stroke-width':1.8}); cer.appendChild(rg);
+  rg.animate([{r:4,opacity:.9,'stroke-width':2},{r:50,opacity:0,'stroke-width':.3}],{duration:820,easing:'ease-out',fill:'forwards'}); setTimeout(()=>rg.remove(),900);
+  for(let i=0;i<22;i++){const a=(i/22)*Math.PI*2+Math.random()*.3,d=16+Math.random()*34;const col=Math.random()<.4?'#fff3d0':(Math.random()<.5?'#c9a6f0':'#E8B547');const p=el('circle',{cx:x,cy:y,r:1+Math.random()*1.8,fill:col,opacity:.95});cer.appendChild(p);p.animate([{transform:'translate(0,0) scale(1)',opacity:.95},{transform:`translate(${(Math.cos(a)*d).toFixed(1)}px,${(Math.sin(a)*d).toFixed(1)}px) scale(.2)`,opacity:0}],{duration:900+Math.random()*600,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});setTimeout(()=>p.remove(),1600);}
+}
+/* divine light: a broad beam descends from the universe (top) onto the wish */
+function divineBeam(x,y){
+  const cer=$('#ceremony');
+  const beam=el('path',{d:`M ${x-30} -30 L ${x-6} ${y} L ${x+6} ${y} L ${x+30} -30 Z`,fill:'url(#divineRay)',opacity:0});
+  cer.appendChild(beam);
+  beam.animate([{opacity:0},{opacity:1,offset:.28},{opacity:.55,offset:.6},{opacity:0}],{duration:1900,easing:'ease-out'});
+  const core=el('line',{x1:x,y1:-30,x2:x,y2:y,stroke:'rgba(255,250,228,.95)','stroke-width':2.4,opacity:0});
+  cer.appendChild(core);
+  core.animate([{opacity:0,'stroke-width':3.4},{opacity:.95,offset:.22},{opacity:0,'stroke-width':1}],{duration:1600,easing:'ease-out'});
+  // landing glow where the light meets the wish
+  const land=el('circle',{cx:x,cy:y,r:3,fill:'url(#bloom)',opacity:0});
+  cer.appendChild(land);
+  land.animate([{opacity:0,r:3},{opacity:.95,r:14,offset:.4},{opacity:0,r:26}],{duration:1500,easing:'ease-out'});
+  setTimeout(()=>{beam.remove();core.remove();land.remove();},2000);
+}
+/* the whole tree drinks the light and brightens (blessed) */
+function treePulse(){
+  const cer=$('#ceremony');
+  const glow=el('ellipse',{cx:200,cy:320,rx:200,ry:210,fill:'url(#halo)',opacity:0});
+  glow.style.transformBox='fill-box'; glow.style.transformOrigin='center'; cer.appendChild(glow);
+  glow.animate([{opacity:0,transform:'scale(.92)'},{opacity:1.4,transform:'scale(1.08)',offset:.3},{opacity:.7,transform:'scale(1.04)',offset:.62},{opacity:0,transform:'scale(1)'}],{duration:2900,easing:'ease-out'});
+  setTimeout(()=>glow.remove(),3000);
+  const veil=el('rect',{x:0,y:0,width:400,height:900,fill:'#f4d68a',opacity:0}); cer.appendChild(veil);
+  veil.animate([{opacity:0},{opacity:.18,offset:.3},{opacity:.08,offset:.62},{opacity:0}],{duration:2500,easing:'ease-out'});
+  setTimeout(()=>veil.remove(),2600);
+}
+function tickCounter(){planted++; $('#count').textContent=(BASE_COUNT+planted).toLocaleString('tr-TR'); const c=$('#counter'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');}
+
+const panel=$('#panel'),fab=$('#fab'),draft=$('#draft'),tie=$('#tie');
+function openPanel(o){panel.classList.toggle('open',o);fab.style.opacity=o?0:1;fab.style.pointerEvents=o?'none':'auto';if(o)setTimeout(()=>draft.focus(),260);}
+fab.onclick=()=>openPanel(true);
+draft.oninput=()=>{tie.disabled=!draft.value.trim();};
+tie.onclick=async()=>{const t=draft.value.trim();if(!t)return;await cardCeremony(t);};
+
+function speakerIcon(on){return on
+  ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>'
+  : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>';}
+const soundBtn=$('#sound'); soundBtn.innerHTML=speakerIcon(true);
+soundBtn.onclick=()=>{muted=!muted;soundBtn.innerHTML=speakerIcon(!muted);if(actx)master.gain.setTargetAtTime(muted?0:0.5,actx.currentTime,0.05);};
+
+$('#resetHint').onclick=()=>{if(busy)return;[...document.querySelectorAll('.flycard')].forEach(n=>n.remove());$('#ceremony').innerHTML='';nextSlot=0;planted=0;$('#count').textContent=BASE_COUNT.toLocaleString('tr-TR');};
+</script>
+</body>
+</html>
